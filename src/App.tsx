@@ -1,20 +1,74 @@
-import { Button } from "@/components/ui/button"
+// src/App.tsx
+import { useState, useEffect } from 'react'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { Toaster } from 'sonner'
+import { AuthProvider, useAuth } from '@/contexts/AuthContext'
+import { PresensiProvider } from '@/contexts/PresensiContext'
+import { SplashScreen } from '@/components/layout/SplashScreen'
+import { Onboarding } from '@/components/auth/Onboarding'
+import { Home } from '@/components/home/Home'
+import { History } from '@/components/history/History'
+import { Profile } from '@/components/profile/Profile'
+import { BottomNav } from '@/components/layout/BottomNav'
+import { TOKEN_CHECK_TIMEOUT } from '@/config/env'
 
-export function App() {
+function AppContent() {
+  const { isAuthenticated, isLoading, checkToken } = useAuth()
+  const [showOnboarding, setShowOnboarding] = useState(false)
+  const [isChecking, setIsChecking] = useState(true)
+
+  useEffect(() => {
+    async function init() {
+      try {
+        // Check token with timeout
+        const isValid = await Promise.race([
+          checkToken(),
+          new Promise<boolean>(resolve => setTimeout(() => resolve(false), TOKEN_CHECK_TIMEOUT))
+        ])
+
+        if (!isValid) {
+          setShowOnboarding(true)
+        }
+      } catch {
+        setShowOnboarding(true)
+      } finally {
+        setIsChecking(false)
+      }
+    }
+
+    init()
+  }, [])
+
+  if (isChecking || isLoading) {
+    return <SplashScreen />
+  }
+
+  if (showOnboarding || !isAuthenticated) {
+    return <Onboarding onComplete={() => setShowOnboarding(false)} />
+  }
+
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
+    <>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/history" element={<History />} />
+        <Route path="/profile" element={<Profile />} />
+      </Routes>
+      <BottomNav />
+    </>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <PresensiProvider>
+          <AppContent />
+          <Toaster position="top-center" richColors />
+        </PresensiProvider>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
 
