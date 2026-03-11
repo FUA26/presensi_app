@@ -8,7 +8,7 @@ import { useEffect } from 'react'
 
 export function Profile() {
   const { user, logout, refreshProfile } = useAuth()
-  const { refreshTodayStatus, refreshHistory } = usePresensi()
+  const {} = usePresensi()
 
   useEffect(() => {
     refreshProfile()

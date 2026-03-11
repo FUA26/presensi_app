@@ -1,6 +1,7 @@
 // src/hooks/useLocation.ts
 import { useState } from 'react'
-import { Geolocation, Position } from '@capacitor/geolocation'
+import { Geolocation } from '@capacitor/geolocation'
+import type { Position } from '@capacitor/geolocation'
 import { calculateDistance } from '@/lib/utils'
 import type { User } from '@/types'
 
@@ -25,7 +26,7 @@ export function useLocation(user: User | null) {
 
       const lat = pos.coords.latitude
       const long = pos.coords.longitude
-      const mock = pos.mock || false
+      const mock = (pos as any).mock || false
 
       setPosition({ lat, long })
       setIsMock(mock)

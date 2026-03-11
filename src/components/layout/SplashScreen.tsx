@@ -1,5 +1,5 @@
 // src/components/layout/SplashScreen.tsx
-import { FC } from 'react'
+import type { FC } from 'react'
 
 export const SplashScreen: FC = () => {
   return (

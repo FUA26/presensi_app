@@ -3,7 +3,7 @@ import { Building2, Home, Plane } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { PresensiJenis } from '@/types'
+import type { PresensiJenis } from '@/types'
 import { cn } from '@/lib/utils'
 
 interface TypeSelectorProps {

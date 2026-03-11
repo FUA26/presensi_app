@@ -1,5 +1,6 @@
 // src/lib/storage.ts
 import { Preferences } from '@capacitor/preferences'
+import type { User, TodayStatus, HistoryItem } from '@/types'
 
 const STORAGE_PREFIX = '@npresensi:'
 

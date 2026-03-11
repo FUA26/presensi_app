@@ -1,7 +1,8 @@
 // src/lib/api.ts
-import axios, { AxiosError, AxiosInstance } from 'axios'
+import axios from 'axios'
+import type { AxiosInstance } from 'axios'
 import { API_BASE_URL, RETRY_COUNT, RETRY_DELAY_BASE } from '@/config/env'
-import type { User, HistoryItem, PresensiSubmitData, ErrorResponse } from '@/types'
+import type { User, HistoryItem, PresensiSubmitData } from '@/types'
 import { sleep } from '@/lib/utils'
 
 class ApiClient {

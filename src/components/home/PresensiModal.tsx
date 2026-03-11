@@ -1,7 +1,7 @@
 // src/components/home/PresensiModal.tsx
 import { useState } from 'react'
 import { X } from 'lucide-react'
-import { PresensiJenis } from '@/types'
+import type { PresensiJenis } from '@/types'
 import { TypeSelector } from './TypeSelector'
 import { MapPreview } from './MapPreview'
 import { CameraCapture } from './CameraCapture'

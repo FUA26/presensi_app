@@ -11,7 +11,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "apple-touch-icon.png", "mask-icon.svg"],
+      includeAssets: ["favicon.ico", "apple-touch-icon.png", "mask-icon.svg", "icon.svg"],
       manifest: {
         name: "N-Presensi",
         short_name: "NPresensi",
@@ -23,17 +23,17 @@ export default defineConfig({
           {
             src: "pwa-192x192.png",
             sizes: "192x192",
-            type: "image/png",
+            type: "image/svg+xml",
           },
           {
             src: "pwa-512x512.png",
             sizes: "512x512",
-            type: "image/png",
+            type: "image/svg+xml",
           },
           {
             src: "pwa-512x512.png",
             sizes: "512x512",
-            type: "image/png",
+            type: "image/svg+xml",
             purpose: "any maskable",
           },
         ],

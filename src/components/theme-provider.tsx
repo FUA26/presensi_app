@@ -1,4 +1,4 @@
-import { ReactNode } from "react"
+import type { ReactNode } from "react"
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   // Light mode only, no theme switching

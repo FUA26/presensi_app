@@ -16,7 +16,7 @@ export function CameraCapture({ onCapture, onBack }: CameraCaptureProps) {
   const [isProcessing, setIsProcessing] = useState(false)
   const imgRef = useRef<HTMLImageElement>(null)
 
-  const { isModelReady, isDetecting, faceDetected, error, detectFace } = useFaceDetection()
+  const { isModelReady, faceDetected, error, detectFace } = useFaceDetection()
 
   useEffect(() => {
     // Load face detection model when component mounts

@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { useLocation } from '@/hooks/useLocation'
 import { useAuth } from '@/contexts/AuthContext'
-import { PresensiJenis } from '@/types'
+import type { PresensiJenis } from '@/types'
 
 // Fix for default markers in Leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl
