@@ -54,6 +54,23 @@ export function ProfileCard({ type, user }: ProfileCardProps) {
   }
 
   if (type === 'map' && user) {
+    // Check if location data exists
+    const hasLocation =
+      typeof user.kantorLat === 'number' &&
+      typeof user.kantorLong === 'number' &&
+      typeof user.kantorRadius === 'number'
+
+    if (!hasLocation) {
+      return (
+        <Card className="p-6">
+          <div className="flex items-center gap-2 text-sm text-gray-500">
+            <MapPin className="h-4 w-4" />
+            <span>Lokasi Kantor tidak tersedia</span>
+          </div>
+        </Card>
+      )
+    }
+
     return (
       <Card className="overflow-hidden p-0">
         <div className="p-4">

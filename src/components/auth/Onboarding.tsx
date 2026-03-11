@@ -2,9 +2,12 @@
 import { useState, useEffect } from 'react'
 import { Camera } from '@capacitor/camera'
 import { Geolocation as Geo } from '@capacitor/geolocation'
+import { Capacitor } from '@capacitor/core'
 import { MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
+
+const ONBOARDING_COMPLETE_KEY = 'onboarding_complete'
 
 export function Onboarding({ onComplete }: { onComplete: () => void }) {
   const [locationGranted, setLocationGranted] = useState(false)
@@ -16,41 +19,112 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
   }, [])
 
   const checkPermissions = async () => {
-    const locStatus = await Geo.checkPermissions()
-    const camStatus = await Camera.checkPermissions()
+    if (Capacitor.isNativePlatform()) {
+      const locStatus = await Geo.checkPermissions()
+      const camStatus = await Camera.checkPermissions()
 
-    setLocationGranted(locStatus.location === 'granted')
-    setCameraGranted(camStatus.camera === 'granted')
+      setLocationGranted(locStatus.location === 'granted')
+      setCameraGranted(camStatus.camera === 'granted')
 
-    if (locStatus.location === 'granted' && camStatus.camera === 'granted') {
-      onComplete()
+      if (locStatus.location === 'granted' && camStatus.camera === 'granted') {
+        onComplete()
+      }
+    } else {
+      // Web: check if onboarding was completed before
+      const onboardingComplete = localStorage.getItem(ONBOARDING_COMPLETE_KEY)
+      if (onboardingComplete === 'true') {
+        // Already completed, skip onboarding
+        onComplete()
+        return
+      }
+      await checkWebPermissions()
     }
+  }
+
+  const checkWebPermissions = async () => {
+    // Check location permission
+    if ('permissions' in navigator) {
+      try {
+        const locPerm = await navigator.permissions.query({ name: 'geolocation' })
+        setLocationGranted(locPerm.state === 'granted')
+      } catch {
+        // Fallback: try getting position to check
+        setLocationGranted(false)
+      }
+    } else {
+      setLocationGranted(false)
+    }
+
+    // Check camera permission (no direct query, assume false until requested)
+    setCameraGranted(false)
   }
 
   const requestLocation = async () => {
     setIsLoading(true)
     try {
-      const result = await Geo.requestPermissions()
-      if (result.location === 'granted') {
-        setLocationGranted(true)
-        toast.success('Izin lokasi diberikan')
+      if (Capacitor.isNativePlatform()) {
+        const result = await Geo.requestPermissions()
+        if (result.location === 'granted') {
+          setLocationGranted(true)
+          toast.success('Izin lokasi diberikan')
+        } else {
+          toast.error('Izin lokasi diperlukan')
+        }
       } else {
-        toast.error('Izin lokasi diperlukan')
+        // Web: use browser geolocation API
+        if ('geolocation' in navigator) {
+          navigator.geolocation.getCurrentPosition(
+            () => {
+              setLocationGranted(true)
+              toast.success('Izin lokasi diberikan')
+              setIsLoading(false)
+            },
+            (err) => {
+              console.error('Location error:', err)
+              toast.error('Izin lokasi ditolak atau error: ' + err.message)
+              setIsLoading(false)
+            }
+          )
+          return // Don't set isLoading false here, wait for callback
+        } else {
+          toast.error('Geolocation tidak didukung browser ini')
+        }
       }
     } finally {
-      setIsLoading(false)
+      if (Capacitor.isNativePlatform()) {
+        setIsLoading(false)
+      }
     }
   }
 
   const requestCamera = async () => {
     setIsLoading(true)
     try {
-      const result = await Camera.requestPermissions()
-      if (result.camera === 'granted') {
-        setCameraGranted(true)
-        toast.success('Izin kamera diberikan')
+      if (Capacitor.isNativePlatform()) {
+        const result = await Camera.requestPermissions()
+        if (result.camera === 'granted') {
+          setCameraGranted(true)
+          toast.success('Izin kamera diberikan')
+        } else {
+          toast.error('Izin kamera diperlukan')
+        }
       } else {
-        toast.error('Izin kamera diperlukan')
+        // Web: use getUserMedia to request camera permission
+        if ('mediaDevices' in navigator && navigator.mediaDevices.getUserMedia) {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true })
+            // Permission granted, stop the stream
+            stream.getTracks().forEach((track) => track.stop())
+            setCameraGranted(true)
+            toast.success('Izin kamera diberikan')
+          } catch (err: unknown) {
+            console.error('Camera error:', err)
+            const errorMsg = err instanceof Error ? err.message : 'Unknown error'
+            toast.error('Izin kamera ditolak atau error: ' + errorMsg)
+          }
+        } else {
+          toast.error('Kamera tidak didukung browser ini')
+        }
       }
     } finally {
       setIsLoading(false)
@@ -59,6 +133,10 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
 
   const handleContinue = () => {
     if (locationGranted && cameraGranted) {
+      // Mark onboarding as complete for web
+      if (!Capacitor.isNativePlatform()) {
+        localStorage.setItem(ONBOARDING_COMPLETE_KEY, 'true')
+      }
       onComplete()
     }
   }

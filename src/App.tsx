@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext'
 import { PresensiProvider } from '@/contexts/PresensiContext'
 import { SplashScreen } from '@/components/layout/SplashScreen'
 import { Onboarding } from '@/components/auth/Onboarding'
+import { Login } from '@/components/auth/Login'
 import { Home } from '@/components/home/Home'
 import { History } from '@/components/history/History'
 import { Profile } from '@/components/profile/Profile'
@@ -43,8 +44,12 @@ function AppContent() {
     return <SplashScreen />
   }
 
-  if (showOnboarding || !isAuthenticated) {
+  if (showOnboarding) {
     return <Onboarding onComplete={() => setShowOnboarding(false)} />
+  }
+
+  if (!isAuthenticated) {
+    return <Login />
   }
 
   return (

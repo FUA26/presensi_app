@@ -36,10 +36,13 @@ export function PresensiProvider({ children }: { children: ReactNode }) {
   const refreshTodayStatus = async () => {
     setIsLoading(true)
     try {
-      const historyData = await api.getHistory()
+      const response = await api.getHistory()
+      // Handle API response that might be wrapped
+      const historyData = Array.isArray(response) ? response : (response as any).data || []
+
       const today = new Date().toISOString().split('T')[0]
 
-      const todayRecord = historyData.find(item => item.date === today)
+      const todayRecord = historyData.find((item: any) => item.date === today)
 
       const status: TodayStatus = {
         hasMasuk: !!todayRecord?.timeMasuk,
@@ -59,7 +62,9 @@ export function PresensiProvider({ children }: { children: ReactNode }) {
   const refreshHistory = async () => {
     setIsLoading(true)
     try {
-      const historyData = await api.getHistory()
+      const response = await api.getHistory()
+      // Handle API response that might be wrapped
+      const historyData = Array.isArray(response) ? response : (response as any).data || []
       setHistory(historyData)
       await storage.setHistory(historyData)
     } finally {

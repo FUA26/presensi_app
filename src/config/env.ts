@@ -1,6 +1,6 @@
 // src/config/env.ts
 export const ENV = {
-  development: 'http://localhost:4000',
+  development: '', // Use Vite proxy during development
   staging: 'https://staging-api.example.com',
   production: 'https://api.example.com'
 } as const

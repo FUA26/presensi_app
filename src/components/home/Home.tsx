@@ -1,5 +1,5 @@
 // src/components/home/Home.tsx
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { usePresensi } from '@/contexts/PresensiContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { DateTimeCard } from './DateTimeCard'
@@ -11,6 +11,12 @@ export function Home() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { refreshTodayStatus, refreshHistory } = usePresensi()
   const { user } = useAuth()
+
+  // Load data on mount
+  useEffect(() => {
+    refreshTodayStatus()
+    refreshHistory()
+  }, [])
 
   const handleModalClose = () => {
     setIsModalOpen(false)

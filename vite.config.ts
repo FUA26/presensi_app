@@ -10,6 +10,13 @@ export default defineConfig({
     host: true, // Listen on all addresses
     strictPort: true,
     port: 5173,
+    proxy: {
+      '/api': {
+        target: 'https://presensi-api.bumigirindhra.my.id',
+        changeOrigin: true,
+        secure: true,
+      },
+    },
   },
   plugins: [
     react(),

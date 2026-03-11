@@ -54,11 +54,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (nip: string) => {
     const { token: newToken } = await api.login(nip, deviceId)
+    // Set token BEFORE calling getProfile()
+    api.setToken(newToken)
     const profile = await api.getProfile()
 
     setToken(newToken)
     setUser(profile)
-    api.setToken(newToken)
 
     await storage.setToken(newToken)
     await storage.setUser(profile)
